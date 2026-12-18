@@ -82,6 +82,7 @@
 
     *, *::before, *::after { box-sizing: border-box; }
     html, body { overflow-x: clip; }
+    html { -webkit-text-size-adjust: 100%; text-size-adjust: 100%; }
     html { scroll-behavior: smooth; }
     body {
       margin: 0;
@@ -108,6 +109,7 @@
     }
     h2 { font-size: clamp(34px, 4.4vw, 64px); }
     p { margin: 0; text-wrap: pretty; }
+    .nw { white-space: nowrap; }
 
     .wrap {
       width: 100%;
@@ -564,7 +566,7 @@
           <a class="btn" href="#termin">Zakaži termin</a>
           <a class="link" href="tel:+381637332721">Pozovi 063 733 27 21</a>
         </div>
-        <a class="hero-rating" href="https://search.google.com/local/reviews?placeid=ChIJYwy9KzCaQWARSS8n8c2n3IU" target="_blank" rel="noopener"><span class="stars" role="img" aria-label="5 od 5 zvezdica"><svg width="16" height="16" viewBox="0 0 16 16" aria-hidden="true"><path d="M8 1.5l2 4.2 4.6.6-3.4 3.1.9 4.6L8 11.8 3.9 14l.9-4.6L1.4 6.3 6 5.7z" fill="var(--accent)"/></svg><svg width="16" height="16" viewBox="0 0 16 16" aria-hidden="true"><path d="M8 1.5l2 4.2 4.6.6-3.4 3.1.9 4.6L8 11.8 3.9 14l.9-4.6L1.4 6.3 6 5.7z" fill="var(--accent)"/></svg><svg width="16" height="16" viewBox="0 0 16 16" aria-hidden="true"><path d="M8 1.5l2 4.2 4.6.6-3.4 3.1.9 4.6L8 11.8 3.9 14l.9-4.6L1.4 6.3 6 5.7z" fill="var(--accent)"/></svg><svg width="16" height="16" viewBox="0 0 16 16" aria-hidden="true"><path d="M8 1.5l2 4.2 4.6.6-3.4 3.1.9 4.6L8 11.8 3.9 14l.9-4.6L1.4 6.3 6 5.7z" fill="var(--accent)"/></svg><svg width="16" height="16" viewBox="0 0 16 16" aria-hidden="true"><path d="M8 1.5l2 4.2 4.6.6-3.4 3.1.9 4.6L8 11.8 3.9 14l.9-4.6L1.4 6.3 6 5.7z" fill="var(--accent)"/></svg></span><span>5,0 na Google-u</span></a>
+        <a class="hero-rating" href="https://search.google.com/local/reviews?placeid=ChIJYwy9KzCaQWARSS8n8c2n3IU" target="_blank" rel="noopener"><span class="stars" role="img" aria-label="5 od 5 zvezdica"><svg width="16" height="16" viewBox="0 0 16 16" aria-hidden="true"><path d="M8 1.5l2 4.2 4.6.6-3.4 3.1.9 4.6L8 11.8 3.9 14l.9-4.6L1.4 6.3 6 5.7z" fill="var(--accent)"/></svg><svg width="16" height="16" viewBox="0 0 16 16" aria-hidden="true"><path d="M8 1.5l2 4.2 4.6.6-3.4 3.1.9 4.6L8 11.8 3.9 14l.9-4.6L1.4 6.3 6 5.7z" fill="var(--accent)"/></svg><svg width="16" height="16" viewBox="0 0 16 16" aria-hidden="true"><path d="M8 1.5l2 4.2 4.6.6-3.4 3.1.9 4.6L8 11.8 3.9 14l.9-4.6L1.4 6.3 6 5.7z" fill="var(--accent)"/></svg><svg width="16" height="16" viewBox="0 0 16 16" aria-hidden="true"><path d="M8 1.5l2 4.2 4.6.6-3.4 3.1.9 4.6L8 11.8 3.9 14l.9-4.6L1.4 6.3 6 5.7z" fill="var(--accent)"/></svg><svg width="16" height="16" viewBox="0 0 16 16" aria-hidden="true"><path d="M8 1.5l2 4.2 4.6.6-3.4 3.1.9 4.6L8 11.8 3.9 14l.9-4.6L1.4 6.3 6 5.7z" fill="var(--accent)"/></svg></span><span>5,0 na <span class="nw">Google-u</span></span></a>
       </div>
       <div class="stats">
         <ul class="wrap">
@@ -601,7 +603,7 @@
           </blockquote>
           <div class="score">
             <strong>5,0</strong>
-            <span>iz 10 recenzija na Google-u</span>
+            <span>iz 10 recenzija na <span class="nw">Google-u</span></span>
             <a class="link" href="https://search.google.com/local/reviews?placeid=ChIJYwy9KzCaQWARSS8n8c2n3IU" target="_blank" rel="noopener">Pročitaj sve recenzije</a>
           </div>
         </div>
@@ -782,6 +784,39 @@
 
   <script>
     document.documentElement.classList.add('js');
+
+    // Zastita prelamanja: ako najduza rec krupnog naslova ne staje u svoj red
+    // (drugaciji font, uvecan tekst u podesavanjima telefona), naslov se smanji tacno koliko treba.
+    (function () {
+      const sel = 'h1, h2, h3, .foot-mark, .stats strong, .score strong';
+      const ctx = document.createElement('canvas').getContext('2d');
+      const fit = () => {
+        document.querySelectorAll(sel).forEach(el => {
+          el.style.fontSize = '';
+          const cs = getComputedStyle(el);
+          if (cs.display === 'none') return;
+          const avail = el.clientWidth - parseFloat(cs.paddingLeft) - parseFloat(cs.paddingRight);
+          if (!avail) return;
+          const size = parseFloat(cs.fontSize);
+          ctx.font = cs.fontStyle + ' ' + cs.fontWeight + ' ' + size + 'px ' + cs.fontFamily;
+          const up = cs.textTransform === 'uppercase';
+          const units = [];
+          el.querySelectorAll('.keep').forEach(k => { if (getComputedStyle(k).whiteSpace === 'nowrap') units.push(k.textContent); });
+          const whole = cs.whiteSpace === 'nowrap' ? [el.textContent.trim()] : el.textContent.trim().split(/\s+/);
+          let widest = 0;
+          units.concat(whole).forEach(w => {
+            const t = up ? w.toUpperCase() : w;
+            widest = Math.max(widest, ctx.measureText(t).width + Math.max(0, t.length - 1) * (parseFloat(cs.letterSpacing) || 0));
+          });
+          if (widest > avail) el.style.fontSize = Math.floor(size * avail / widest * 0.98) + 'px';
+        });
+      };
+      let raf;
+      const run = () => { cancelAnimationFrame(raf); raf = requestAnimationFrame(fit); };
+      (document.fonts ? document.fonts.ready : Promise.resolve()).then(run);
+      window.addEventListener('resize', run);
+      window.addEventListener('load', run);
+    })();
 
     // meni na telefonu
     const nav = document.getElementById('nav');
