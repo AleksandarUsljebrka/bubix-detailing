@@ -22,7 +22,7 @@
   <link rel="canonical" href="https://DOMEN/"> -->
   <link rel="preload" as="font" type="font/woff2" href="fonts/syne-latin.woff2" crossorigin>
   <link rel="preload" as="font" type="font/woff2" href="fonts/plus-jakarta-sans-latin.woff2" crossorigin>
-  <link rel="preload" as="image" href="img/hero-1600.webp" imagesrcset="img/hero-800.webp 800w, img/hero-1200.webp 1200w, img/hero-1600.webp 1600w, img/hero-2400.webp 2400w" imagesizes="100vw" fetchpriority="high">
+  <link rel="preload" as="image" href="img/hero-1600.webp" imagesrcset="img/hero-800.webp 800w, img/hero-1200.webp 1200w, img/hero-1600.webp 1600w, img/hero-2000.webp 2000w, img/hero-2400.webp 2400w" imagesizes="100vw" fetchpriority="high">
   <script type="application/ld+json">
   {
     "@context": "https://schema.org",
@@ -94,6 +94,7 @@
       -webkit-font-smoothing: antialiased;
     }
     img { display: block; max-width: 100%; height: auto; }
+    .card-media img, .shots img, .problem figure img, .ba img { background: var(--carbon-2); }
     a { color: inherit; }
 
     h1, h2, h3 {
@@ -453,13 +454,13 @@
 
     .js .reveal {
       opacity: 0; transform: translateY(12px);
-      transition: opacity 560ms var(--ease-out), transform 560ms var(--ease-out);
+      transition: opacity 420ms var(--ease-out), transform 420ms var(--ease-out);
       transition-delay: var(--d, 0ms);
     }
     .js .reveal.in { opacity: 1; transform: none; }
     .js .reveal-img img {
       clip-path: inset(0 0 100% 0);
-      transition: clip-path 800ms var(--ease-in-out);
+      transition: clip-path 520ms var(--ease-out);
       transition-delay: var(--d, 0ms);
     }
     .js .reveal-img.in img { clip-path: inset(0 0 0 0); }
@@ -554,7 +555,7 @@
 
   <main id="sadrzaj">
     <section class="hero" aria-labelledby="hero-title">
-      <img class="hero-img" src="img/hero-1600.webp" srcset="img/hero-800.webp 800w, img/hero-1200.webp 1200w, img/hero-1600.webp 1600w, img/hero-2400.webp 2400w" sizes="100vw" decoding="async" alt="Plavi Audi A7 posle poliranja, u Bubix radionici pod LED lampama" width="2400" height="1800" fetchpriority="high">
+      <img class="hero-img" src="img/hero-1600.webp" srcset="img/hero-800.webp 800w, img/hero-1200.webp 1200w, img/hero-1600.webp 1600w, img/hero-2000.webp 2000w, img/hero-2400.webp 2400w" sizes="100vw" decoding="async" alt="Plavi Audi A7 posle poliranja, u Bubix radionici pod LED lampama" width="2400" height="1800" fetchpriority="high">
       <div class="wrap hero-copy">
         <h1 id="hero-title">Sjaj bolji nego iz fabrike</h1>
         <p>Poliranje, keramička zaštita i dubinsko pranje, u Čelarevu kod Bačke Palanke.</p>
@@ -641,7 +642,7 @@
               <a class="link" href="#termin" data-usluga="Poliranje">Zakaži poliranje</a>
             </div>
           </article>
-          <article class="card reveal" style="--d: 70ms">
+          <article class="card reveal" style="--d: 40ms">
             <div class="card-media"><img src="img/keramika-1040.webp" srcset="img/keramika-640.webp 640w, img/keramika-1040.webp 1040w" sizes="(max-width: 768px) calc(100vw - 40px), (max-width: 1024px) 46vw, 520px" decoding="async" alt="Odraz lampi na plavom laku BMW-a X5 posle keramičke zaštite" width="1040" height="780" loading="lazy"></div>
             <div class="card-body">
               <h3>Keramička zaštita</h3>
@@ -649,7 +650,7 @@
               <a class="link" href="#termin" data-usluga="Keramička zaštita">Zakaži keramiku</a>
             </div>
           </article>
-          <article class="card reveal" style="--d: 140ms">
+          <article class="card reveal" style="--d: 80ms">
             <div class="card-media"><img src="img/enterijer-1040.webp" srcset="img/enterijer-640.webp 640w, img/enterijer-1040.webp 1040w" sizes="(max-width: 768px) calc(100vw - 40px), (max-width: 1024px) 46vw, 520px" decoding="async" alt="Očišćena braon kožna sedišta BMW-a serije 5" width="1040" height="780" loading="lazy"></div>
             <div class="card-body">
               <h3>Dubinsko pranje</h3>
@@ -668,10 +669,10 @@
         </div>
         <div class="shots">
           <figure class="reveal-img" style="--d: 0ms"><img src="img/g-aston-1200.webp" srcset="img/g-aston-640.webp 640w, img/g-aston-1200.webp 1200w" sizes="(max-width: 768px) calc(100vw - 40px), 730px" decoding="async" alt="Aston Martin DB9 Mansory" width="1200" height="900" loading="lazy"><figcaption>Aston Martin DB9 Mansory</figcaption></figure>
-          <figure class="reveal-img" style="--d: 70ms"><img src="img/g-m5-1040.webp" srcset="img/g-m5-400.webp 400w, img/g-m5-1040.webp 1040w" sizes="(max-width: 768px) calc(50vw - 26px), 520px" decoding="async" alt="BMW M5 Competition" width="1040" height="780" loading="lazy"><figcaption>BMW M5 Competition</figcaption></figure>
-          <figure class="reveal-img" style="--d: 140ms"><img src="img/g-boxster-820.webp" srcset="img/g-boxster-400.webp 400w, img/g-boxster-820.webp 820w" sizes="(max-width: 768px) calc(50vw - 26px), 410px" decoding="async" alt="Porsche Boxster S" width="820" height="615" loading="lazy"><figcaption>Porsche Boxster S</figcaption></figure>
-          <figure class="reveal-img" style="--d: 210ms"><img src="img/g-rs6-820.webp" srcset="img/g-rs6-400.webp 400w, img/g-rs6-820.webp 820w" sizes="(max-width: 768px) calc(50vw - 26px), 410px" decoding="async" alt="Audi RS6" width="820" height="820" loading="lazy"><figcaption>Audi RS6</figcaption></figure>
-          <figure class="reveal-img" style="--d: 280ms"><img src="img/g-e36-820.webp" srcset="img/g-e36-400.webp 400w, img/g-e36-820.webp 820w" sizes="(max-width: 768px) calc(50vw - 26px), 410px" decoding="async" alt="BMW E36 325i" width="820" height="615" loading="lazy"><figcaption>BMW E36 325i</figcaption></figure>
+          <figure class="reveal-img" style="--d: 40ms"><img src="img/g-m5-1040.webp" srcset="img/g-m5-400.webp 400w, img/g-m5-1040.webp 1040w" sizes="(max-width: 768px) calc(50vw - 26px), 520px" decoding="async" alt="BMW M5 Competition" width="1040" height="780" loading="lazy"><figcaption>BMW M5 Competition</figcaption></figure>
+          <figure class="reveal-img" style="--d: 80ms"><img src="img/g-boxster-820.webp" srcset="img/g-boxster-400.webp 400w, img/g-boxster-820.webp 820w" sizes="(max-width: 768px) calc(50vw - 26px), 410px" decoding="async" alt="Porsche Boxster S" width="820" height="615" loading="lazy"><figcaption>Porsche Boxster S</figcaption></figure>
+          <figure class="reveal-img" style="--d: 120ms"><img src="img/g-rs6-820.webp" srcset="img/g-rs6-400.webp 400w, img/g-rs6-820.webp 820w" sizes="(max-width: 768px) calc(50vw - 26px), 410px" decoding="async" alt="Audi RS6" width="820" height="820" loading="lazy"><figcaption>Audi RS6</figcaption></figure>
+          <figure class="reveal-img" style="--d: 160ms"><img src="img/g-e36-820.webp" srcset="img/g-e36-400.webp 400w, img/g-e36-820.webp 820w" sizes="(max-width: 768px) calc(50vw - 26px), 410px" decoding="async" alt="BMW E36 325i" width="820" height="615" loading="lazy"><figcaption>BMW E36 325i</figcaption></figure>
         </div>
       </div>
     </section>
@@ -681,9 +682,9 @@
         <h2 id="proces-title" class="reveal">Kako radimo</h2>
         <ol class="steps">
           <li class="reveal" style="--d: 0ms"><h3>Pregled pod lampama</h3><p>Pogledamo lak pod LED svetlom i kažemo ti šta može da se skine, a šta ne.</p></li>
-          <li class="reveal" style="--d: 70ms"><h3>Pranje i dekontaminacija</h3><p>Hemijski i mehanički skidamo katran, smolu i čestice koje obično pranje ne vidi.</p></li>
-          <li class="reveal" style="--d: 140ms"><h3>Poliranje</h3><p>U jednoj ili više faza, dok ogrebotine i hologrami ne nestanu.</p></li>
-          <li class="reveal" style="--d: 210ms"><h3>Zaštita</h3><p>Keramika ili vosak na lak, zaštita na stakla i felne.</p></li>
+          <li class="reveal" style="--d: 40ms"><h3>Pranje i dekontaminacija</h3><p>Hemijski i mehanički skidamo katran, smolu i čestice koje obično pranje ne vidi.</p></li>
+          <li class="reveal" style="--d: 80ms"><h3>Poliranje</h3><p>U jednoj ili više faza, dok ogrebotine i hologrami ne nestanu.</p></li>
+          <li class="reveal" style="--d: 120ms"><h3>Zaštita</h3><p>Keramika ili vosak na lak, zaštita na stakla i felne.</p></li>
         </ol>
       </div>
     </section>
@@ -896,10 +897,15 @@
       if (!('IntersectionObserver' in window)) { fn(); return; }
       const io = new IntersectionObserver(entries => entries.forEach(en => {
         if (en.isIntersecting) { io.unobserve(en.target); fn(en.target); }
-      }), { rootMargin: margin || '0px 0px -10% 0px' });
+      }), { rootMargin: margin || '0px 0px 8% 0px' });
       io.observe(el);
     };
     document.querySelectorAll('.reveal, .reveal-img').forEach(el => onFirstView(el, () => el.classList.add('in')));
+
+    // Kad se prvi ekran ucita, ostale slike krenu u pozadini, da budu spremne pre skrola.
+    const warm = () => document.querySelectorAll('img[loading="lazy"]').forEach(i => { i.loading = 'eager'; });
+    const idle = window.requestIdleCallback || (fn => setTimeout(fn, 200));
+    if (document.readyState === 'complete') idle(warm); else window.addEventListener('load', () => idle(warm));
 
     // brojac: 0 do 190, kad se traka pojavi
     const counter = document.querySelector('[data-count]');
