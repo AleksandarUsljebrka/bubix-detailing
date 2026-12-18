@@ -203,14 +203,14 @@
     .stats li:first-child { border-left: 0; padding-left: 0; }
     .stats strong {
       display: block; font-family: var(--font-display); font-weight: 700;
-      font-size: clamp(26px, 2.6vw, 38px); line-height: 1; font-variant-numeric: tabular-nums;
+      font-size: clamp(26px, 2.6vw, 38px); line-height: 1; font-variant-numeric: tabular-nums; white-space: nowrap;
     }
-    .stats span { display: block; margin-top: 8px; font-size: 15px; color: var(--ink-2); }
+    .stats li > span { display: block; margin-top: 8px; font-size: 15px; color: var(--ink-2); }
 
     /* ---------- problem ---------- */
     .problem { padding-block: var(--section); }
     .problem .wrap {
-      display: grid; grid-template-columns: minmax(0, 6fr) minmax(0, 6fr); gap: 64px; align-items: center;
+      display: grid; grid-template-columns: minmax(0, 7fr) minmax(0, 5fr); gap: 64px; align-items: center;
     }
     .problem h2 { font-size: clamp(32px, 3.6vw, 54px); }
     .process h2 { font-size: clamp(32px, 3.6vw, 54px); }
@@ -423,7 +423,8 @@
     .site-foot { border-top: 1px solid var(--line); padding-block: 72px 40px; }
     .foot-mark {
       font-family: var(--font-display); font-weight: 800; text-transform: uppercase;
-      font-size: clamp(72px, 18vw, 240px); line-height: 0.85; letter-spacing: -0.02em; color: var(--carbon-2);
+      font-size: min(240px, calc((100vw - 2 * var(--gutter)) / 5.6)); line-height: 0.85; letter-spacing: -0.02em; color: var(--carbon-2);
+      white-space: nowrap;
     }
     .foot-row {
       display: flex; flex-wrap: wrap; justify-content: space-between; gap: 16px 32px;
@@ -488,7 +489,14 @@
       .card:first-child .card-media img { position: static; height: auto; aspect-ratio: 16 / 9; }
       .card:first-child .card-body { flex: 1; }
     }
+    @media (min-width: 769px) {
+      .keep { white-space: nowrap; }
+    }
     @media (max-width: 768px) {
+      /* Najduza rec mora da stane u red: sirina sadrzaja / sirina reci u em (Syne je sirok). */
+      .hero h1 { font-size: min(52px, calc((100vw - 2 * var(--gutter)) / 8)); }
+      h2, .problem h2, .process h2, .book h2 { font-size: min(40px, calc((100vw - 2 * var(--gutter)) / 12.4)); }
+      .card h3 { font-size: min(28px, calc((100vw - 2 * var(--gutter) - 48px) / 11.6)); }
       body { font-size: 16px; }
       .nav .wrap { grid-template-columns: minmax(0, 1fr) auto; height: 64px; }
       .logo img { height: 30px; }
@@ -507,9 +515,12 @@
       .hero::before { background: linear-gradient(0deg, var(--bg) 4%, var(--shade-mid) 50%, var(--shade-soft) 100%); }
       .hero-img { object-position: 78% 60%; }
       .hero-copy { padding-top: 120px; padding-bottom: 40px; }
+      .stats ul { grid-template-columns: repeat(2, minmax(0, 1fr)); }
       .stats li { padding: 20px 0 20px 16px; }
+      .stats li:first-child { padding-left: 0; }
+      .stats li:nth-child(3) { display: none; }
       .stats strong { font-size: 24px; }
-      .stats span { font-size: 13px; line-height: 1.35; }
+      .stats li > span { font-size: 13px; line-height: 1.35; }
       .problem .wrap, .process .wrap, .book .wrap { grid-template-columns: minmax(0, 1fr); gap: 40px; }
       .bento { grid-template-columns: minmax(0, 1fr); margin-top: 40px; }
       .card-body { padding: 24px; }
@@ -599,7 +610,7 @@
     <section class="problem" aria-labelledby="problem-title">
       <div class="wrap">
         <div class="problem-text reveal">
-          <h2 id="problem-title">Četke sa perionice ostavljaju trag</h2>
+          <h2 id="problem-title">Četke sa perionice <span class="keep">ostavljaju trag</span></h2>
           <p>Kružne ogrebotine vidiš tek na suncu. Ne prave ih godine, nego četke na perionici i brisanje prašine na suvo.</p>
           <p>Jedan potpuno nov BMW X4 došao je kod nas posle prvog pranja četkama. Lak je bio pun ogrebotina. Ispolirali smo ga i zaštitili keramikom, da se to ne ponovi.</p>
           <p><strong>Većina tih tragova je u gornjem sloju laka.</strong> Skidamo ih poliranjem, bez farbanja.</p>
