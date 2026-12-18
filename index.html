@@ -74,7 +74,9 @@
       --gutter: clamp(20px, 4vw, 48px);
       --section: clamp(96px, 12vw, 160px);
       --radius: 6px;
-      --ease: cubic-bezier(0.2, 0.7, 0.2, 1);
+      --ease: cubic-bezier(0.23, 1, 0.32, 1);
+      --ease-out: cubic-bezier(0.23, 1, 0.32, 1);
+      --ease-in-out: cubic-bezier(0.77, 0, 0.175, 1);
     }
 
     *, *::before, *::after { box-sizing: border-box; }
@@ -131,7 +133,7 @@
       transition: background-color 160ms var(--ease), transform 160ms var(--ease);
     }
     .btn:hover { background: var(--btn-hover); border-color: var(--btn-hover); }
-    .btn:active { transform: translateY(1px); }
+    .btn:active { transform: scale(0.97); }
     .btn[disabled] { opacity: 0.5; cursor: not-allowed; }
     .link {
       display: inline-flex; align-items: center; gap: 12px; min-height: 52px;
@@ -238,8 +240,12 @@
       background: radial-gradient(420px circle at var(--mx, 50%) var(--my, 30%), var(--glow), transparent 60%);
       transition: opacity 240ms var(--ease);
     }
-    .card:hover, .card:focus-within { border-color: var(--line-strong); }
-    .card:hover::after, .card:focus-within::after { opacity: 1; }
+    .card:focus-within { border-color: var(--line-strong); }
+    .card:focus-within::after { opacity: 1; }
+    @media (hover: hover) and (pointer: fine) {
+      .card:hover { border-color: var(--line-strong); }
+      .card:hover::after { opacity: 1; }
+    }
     .card-media img { width: 100%; aspect-ratio: 16 / 9; object-fit: cover; }
     .card:first-child .card-media { flex: 1; min-height: 320px; position: relative; }
     .card:first-child .card-media img { position: absolute; inset: 0; height: 100%; aspect-ratio: auto; }
@@ -291,24 +297,43 @@
     .compare { padding-block: var(--section); background: var(--carbon); border-block: 1px solid var(--line); }
     .compare-head { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: flex-end; gap: 24px; }
     .compare h2 { max-width: 12ch; }
-    .tabs { display: inline-flex; border: 1px solid var(--line-strong); border-radius: var(--radius); padding: 4px; gap: 4px; }
-    .tabs button {
-      min-height: 40px; padding: 0 20px; border: 0; border-radius: 4px; cursor: pointer;
-      background: transparent; color: var(--ink-2); font: 500 15px var(--font-body);
-      transition: background-color 160ms var(--ease), color 160ms var(--ease);
+    .tabs {
+      position: relative; display: inline-grid; grid-template-columns: repeat(2, minmax(0, 1fr));
+      border: 1px solid var(--line-strong); border-radius: var(--radius); padding: 4px; gap: 4px;
     }
-    .tabs button:hover { color: var(--ink); }
-    .tabs button[aria-selected="true"] { background: var(--ink); color: var(--bg); }
+    .tabs::before {
+      content: ""; position: absolute; top: 4px; bottom: 4px; left: 4px; width: calc(50% - 6px);
+      border-radius: 4px; background: var(--ink);
+      transition: transform 250ms var(--ease-in-out);
+    }
+    .tabs[data-active="far"]::before { transform: translateX(calc(100% + 4px)); }
+    .tabs button {
+      position: relative; min-height: 40px; padding: 0 20px; border: 0; border-radius: 4px; cursor: pointer;
+      background: transparent; color: var(--ink-2); font: 500 15px var(--font-body);
+      transition: color 250ms var(--ease-in-out), transform 160ms var(--ease-out);
+    }
+    .tabs button:active { transform: scale(0.97); }
+    .tabs button[aria-selected="true"] { color: var(--bg); }
+    @media (hover: hover) and (pointer: fine) {
+      .tabs button[aria-selected="false"]:hover { color: var(--ink); }
+    }
     .ba {
       --pos: 50%;
       position: relative; margin-top: 40px; border-radius: var(--radius); overflow: hidden;
       border: 1px solid var(--line); aspect-ratio: 1411 / 698; user-select: none; touch-action: pan-y;
     }
-    .ba img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
+    .ba img {
+      position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover;
+      transition: filter 200ms ease, opacity 200ms ease;
+    }
+    .ba.swapping img { filter: blur(2px); opacity: 0.6; }
     .ba .before { clip-path: inset(0 calc(100% - var(--pos)) 0 0); }
     .ba-line {
-      position: absolute; top: 0; bottom: 0; left: var(--pos); width: 2px; margin-left: -1px;
-      background: var(--ink); pointer-events: none;
+      position: absolute; inset: 0; pointer-events: none;
+      transform: translateX(calc(var(--pos) - 50%));
+    }
+    .ba-line::before {
+      content: ""; position: absolute; top: 0; bottom: 0; left: 50%; width: 2px; margin-left: -1px; background: var(--ink);
     }
     .ba-knob {
       position: absolute; top: 50%; left: 50%; width: 52px; height: 52px; translate: -50% -50%;
@@ -410,13 +435,45 @@
     .foot-row a:hover { color: var(--ink); }
 
     /* ---------- jedno otkrivanje, vidljivo i bez JS-a ---------- */
-    .js .reveal { opacity: 0; transform: translateY(24px); transition: opacity 700ms var(--ease), transform 700ms var(--ease); }
+    /* Pokret: ulaz hero-a, otkrivanje sekcija pri skrolu, slike odozgo nadole.
+       Sve je vidljivo i bez JS-a; uz smanjen pokret ostaje samo pretapanje. */
+    @keyframes rise { from { opacity: 0; transform: translateY(12px); } to { opacity: 1; transform: none; } }
+    @keyframes settle { from { transform: scale(1.04); } to { transform: scale(1); } }
+    @keyframes fade { from { opacity: 0; } to { opacity: 1; } }
+    .hero-img { animation: settle 1400ms var(--ease-out) both; }
+    .hero-copy > * { animation: rise 640ms var(--ease-out) both; }
+    .hero-copy > :nth-child(1) { animation-delay: 80ms; }
+    .hero-copy > :nth-child(2) { animation-delay: 160ms; }
+    .hero-copy > :nth-child(3) { animation-delay: 240ms; }
+    .hero-copy > :nth-child(4) { animation-delay: 320ms; }
+    .stats { animation: fade 640ms var(--ease-out) 400ms both; }
+
+    .js .reveal {
+      opacity: 0; transform: translateY(12px);
+      transition: opacity 560ms var(--ease-out), transform 560ms var(--ease-out);
+      transition-delay: var(--d, 0ms);
+    }
     .js .reveal.in { opacity: 1; transform: none; }
+    .js .reveal-img img {
+      clip-path: inset(0 0 100% 0);
+      transition: clip-path 800ms var(--ease-in-out);
+      transition-delay: var(--d, 0ms);
+    }
+    .js .reveal-img.in img { clip-path: inset(0 0 0 0); }
+
+    @starting-style { .nav.open ul { opacity: 0; transform: translateY(-6px); } }
+    @starting-style { form.is-sent .sent { opacity: 0; transform: translateY(6px); } }
+    .nav ul, .sent { transition: opacity 200ms var(--ease-out), transform 200ms var(--ease-out); }
 
     @media (prefers-reduced-motion: reduce) {
       html { scroll-behavior: auto; }
-      *, *::before, *::after { transition-duration: 0.01ms !important; animation-duration: 0.01ms !important; }
-      .js .reveal { opacity: 1; transform: none; }
+      .hero-img { animation: none; }
+      .hero-copy > *, .stats { animation: fade 300ms ease both; }
+      .js .reveal { transform: none; transition: opacity 300ms ease; }
+      .js .reveal-img img { clip-path: none; transition: none; }
+      .btn:active, .tabs button:active { transform: none; }
+      .tabs::before { transition: none; }
+      @starting-style { .nav.open ul, form.is-sent .sent { transform: none; } }
     }
 
     /* ---------- prelomi ---------- */
@@ -499,7 +556,7 @@
       </div>
       <div class="stats">
         <ul class="wrap">
-          <li><strong>190+</strong><span>radova na Instagramu od 2021.</span></li>
+          <li><strong><span data-count="190">190</span>+</strong><span>radova na Instagramu od 2021.</span></li>
           <li><strong>9 - 17h</strong><span>ponedeljak - petak</span></li>
           <li><strong>Čelarevo</strong><span>Mladena Stojanovića 35</span></li>
         </ul>
@@ -510,12 +567,12 @@
       <div class="wrap">
         <div class="compare-head">
           <h2 id="pp-title">Povuci liniju i vidi razliku</h2>
-          <div class="tabs" role="tablist" aria-label="Izaberi primer">
+          <div class="tabs" role="tablist" aria-label="Izaberi primer" data-active="lak">
             <button type="button" role="tab" aria-selected="true" data-pair="lak">Lak</button>
             <button type="button" role="tab" aria-selected="false" data-pair="far">Farovi</button>
           </div>
         </div>
-        <div class="ba" id="ba">
+        <div class="ba reveal" id="ba">
           <img class="after" src="img/pp-lak-posle.webp" alt="Posle: isti deo laka bez ogrebotina, sa čistim odrazom" width="1411" height="698" loading="lazy">
           <img class="before" src="img/pp-lak-pre.webp" alt="Pre: lak Peugeota 508 pun kružnih ogrebotina pod lampom" width="1411" height="698" loading="lazy">
           <span class="ba-tag l">Pre</span>
@@ -524,7 +581,7 @@
           <input type="range" min="0" max="100" value="50" aria-label="Pomeri liniju između slike pre i posle">
         </div>
         <p class="ba-caption" id="ba-caption">Peugeot 508, isti deo laka pod istom lampom.</p>
-        <div class="proof">
+        <div class="proof reveal">
           <blockquote>
             <span class="stars" role="img" aria-label="5 od 5 zvezdica"><svg width="16" height="16" viewBox="0 0 16 16" aria-hidden="true"><path d="M8 1.5l2 4.2 4.6.6-3.4 3.1.9 4.6L8 11.8 3.9 14l.9-4.6L1.4 6.3 6 5.7z" fill="var(--accent)"/></svg><svg width="16" height="16" viewBox="0 0 16 16" aria-hidden="true"><path d="M8 1.5l2 4.2 4.6.6-3.4 3.1.9 4.6L8 11.8 3.9 14l.9-4.6L1.4 6.3 6 5.7z" fill="var(--accent)"/></svg><svg width="16" height="16" viewBox="0 0 16 16" aria-hidden="true"><path d="M8 1.5l2 4.2 4.6.6-3.4 3.1.9 4.6L8 11.8 3.9 14l.9-4.6L1.4 6.3 6 5.7z" fill="var(--accent)"/></svg><svg width="16" height="16" viewBox="0 0 16 16" aria-hidden="true"><path d="M8 1.5l2 4.2 4.6.6-3.4 3.1.9 4.6L8 11.8 3.9 14l.9-4.6L1.4 6.3 6 5.7z" fill="var(--accent)"/></svg><svg width="16" height="16" viewBox="0 0 16 16" aria-hidden="true"><path d="M8 1.5l2 4.2 4.6.6-3.4 3.1.9 4.6L8 11.8 3.9 14l.9-4.6L1.4 6.3 6 5.7z" fill="var(--accent)"/></svg></span>
             <p>„Odvezao sam auto na poliranje i dubinsko pranje, prezadovoljan sam. Odradjena je dekontaminacija laka, auto je gladak i bez holograma, a iznutra kao nov.“</p>
@@ -547,7 +604,7 @@
           <p>Jedan potpuno nov BMW X4 došao je kod nas posle prvog pranja četkama. Lak je bio pun ogrebotina. Ispolirali smo ga i zaštitili keramikom, da se to ne ponovi.</p>
           <p><strong>Većina tih tragova je u gornjem sloju laka.</strong> Skidamo ih poliranjem, bez farbanja.</p>
         </div>
-        <figure class="reveal">
+        <figure class="reveal-img">
           <img src="img/problem.webp" alt="Beli BMW i8 sa otvorenim vratima u Bubix radionici" width="1440" height="1440" loading="lazy">
         </figure>
       </div>
@@ -557,7 +614,7 @@
       <div class="wrap">
         <h2 id="usluge-title">Od laka do tepiha</h2>
         <div class="bento">
-          <article class="card">
+          <article class="card reveal" style="--d: 0ms">
             <div class="card-media"><img src="img/poliranje.webp" alt="Poliranje vrata crnog automobila mašinom sa žutim sunđerom" width="1400" height="1400" loading="lazy"></div>
             <div class="card-body">
               <h3>Poliranje</h3>
@@ -574,7 +631,7 @@
               <a class="link" href="#termin" data-usluga="Poliranje">Zakaži poliranje</a>
             </div>
           </article>
-          <article class="card">
+          <article class="card reveal" style="--d: 70ms">
             <div class="card-media"><img src="img/keramika.webp" alt="Odraz lampi na plavom laku BMW-a X5 posle keramičke zaštite" width="1400" height="1050" loading="lazy"></div>
             <div class="card-body">
               <h3>Keramička zaštita</h3>
@@ -582,7 +639,7 @@
               <a class="link" href="#termin" data-usluga="Keramička zaštita">Zakaži keramiku</a>
             </div>
           </article>
-          <article class="card">
+          <article class="card reveal" style="--d: 140ms">
             <div class="card-media"><img src="img/enterijer.webp" alt="Očišćena braon kožna sedišta BMW-a serije 5" width="1400" height="1050" loading="lazy"></div>
             <div class="card-body">
               <h3>Dubinsko pranje</h3>
@@ -600,11 +657,11 @@
           <h2 id="garaza-title">Prošli su kroz našu garažu</h2>
         </div>
         <div class="shots">
-          <figure class="reveal"><img src="img/g-aston.webp" alt="Aston Martin DB9 Mansory" width="1200" height="900" loading="lazy"><figcaption>Aston Martin DB9 Mansory</figcaption></figure>
-          <figure class="reveal"><img src="img/g-m5.webp" alt="BMW M5 Competition" width="1200" height="900" loading="lazy"><figcaption>BMW M5 Competition</figcaption></figure>
-          <figure><img src="img/g-boxster.webp" alt="Porsche Boxster S" width="1200" height="900" loading="lazy"><figcaption>Porsche Boxster S</figcaption></figure>
-          <figure><img src="img/g-rs6.webp" alt="Audi RS6" width="1200" height="1200" loading="lazy"><figcaption>Audi RS6</figcaption></figure>
-          <figure><img src="img/g-e36.webp" alt="BMW E36 325i" width="1200" height="900" loading="lazy"><figcaption>BMW E36 325i</figcaption></figure>
+          <figure class="reveal-img" style="--d: 0ms"><img src="img/g-aston.webp" alt="Aston Martin DB9 Mansory" width="1200" height="900" loading="lazy"><figcaption>Aston Martin DB9 Mansory</figcaption></figure>
+          <figure class="reveal-img" style="--d: 70ms"><img src="img/g-m5.webp" alt="BMW M5 Competition" width="1200" height="900" loading="lazy"><figcaption>BMW M5 Competition</figcaption></figure>
+          <figure class="reveal-img" style="--d: 140ms"><img src="img/g-boxster.webp" alt="Porsche Boxster S" width="1200" height="900" loading="lazy"><figcaption>Porsche Boxster S</figcaption></figure>
+          <figure class="reveal-img" style="--d: 210ms"><img src="img/g-rs6.webp" alt="Audi RS6" width="1200" height="1200" loading="lazy"><figcaption>Audi RS6</figcaption></figure>
+          <figure class="reveal-img" style="--d: 280ms"><img src="img/g-e36.webp" alt="BMW E36 325i" width="1200" height="900" loading="lazy"><figcaption>BMW E36 325i</figcaption></figure>
         </div>
       </div>
     </section>
@@ -612,11 +669,11 @@
     <section class="process" id="proces" aria-labelledby="proces-title">
       <div class="wrap">
         <h2 id="proces-title" class="reveal">Kako radimo</h2>
-        <ol class="steps reveal">
-          <li><h3>Pregled pod lampama</h3><p>Pogledamo lak pod LED svetlom i kažemo ti šta može da se skine, a šta ne.</p></li>
-          <li><h3>Pranje i dekontaminacija</h3><p>Hemijski i mehanički skidamo katran, smolu i čestice koje obično pranje ne vidi.</p></li>
-          <li><h3>Poliranje</h3><p>U jednoj ili više faza, dok ogrebotine i hologrami ne nestanu.</p></li>
-          <li><h3>Zaštita</h3><p>Keramika ili vosak na lak, zaštita na stakla i felne.</p></li>
+        <ol class="steps">
+          <li class="reveal" style="--d: 0ms"><h3>Pregled pod lampama</h3><p>Pogledamo lak pod LED svetlom i kažemo ti šta može da se skine, a šta ne.</p></li>
+          <li class="reveal" style="--d: 70ms"><h3>Pranje i dekontaminacija</h3><p>Hemijski i mehanički skidamo katran, smolu i čestice koje obično pranje ne vidi.</p></li>
+          <li class="reveal" style="--d: 140ms"><h3>Poliranje</h3><p>U jednoj ili više faza, dok ogrebotine i hologrami ne nestanu.</p></li>
+          <li class="reveal" style="--d: 210ms"><h3>Zaštita</h3><p>Keramika ili vosak na lak, zaštita na stakla i felne.</p></li>
         </ol>
       </div>
     </section>
@@ -755,27 +812,67 @@
     };
     const setPos = v => ba.style.setProperty('--pos', v + '%');
     range.addEventListener('input', () => setPos(range.value));
+    const tabs = document.querySelector('.tabs');
+    let touched = false;
+    range.addEventListener('pointerdown', () => { touched = true; });
+    range.addEventListener('keydown', () => { touched = true; });
     document.querySelectorAll('.tabs button').forEach(btn => btn.addEventListener('click', () => {
-      const p = pairs[btn.dataset.pair];
+      const key = btn.dataset.pair;
+      if (tabs.dataset.active === key) return;
+      const p = pairs[key];
+      tabs.dataset.active = key;
       document.querySelectorAll('.tabs button').forEach(b => b.setAttribute('aria-selected', String(b === btn)));
-      before.src = 'img/pp-' + btn.dataset.pair + '-pre.webp';
-      after.src = 'img/pp-' + btn.dataset.pair + '-posle.webp';
-      before.alt = p.pre; after.alt = p.posle;
-      ba.style.aspectRatio = p.ratio;
-      caption.textContent = p.caption;
-      range.value = 50; setPos(50);
+      // blagi blur maskira zamenu dve slike
+      ba.classList.add('swapping');
+      const nb = new Image(), na = new Image();
+      nb.src = 'img/pp-' + key + '-pre.webp'; na.src = 'img/pp-' + key + '-posle.webp';
+      Promise.all([nb.decode(), na.decode()]).catch(() => {}).then(() => {
+        before.src = nb.src; after.src = na.src;
+        before.alt = p.pre; after.alt = p.posle;
+        ba.style.aspectRatio = p.ratio;
+        caption.textContent = p.caption;
+        range.value = 50; setPos(50);
+        requestAnimationFrame(() => ba.classList.remove('swapping'));
+      });
     }));
 
-    // jedno otkrivanje pri skrolu
+    // otkrivanje pri skrolu, jednom
     const reduce = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-    const items = document.querySelectorAll('.reveal');
-    if (!reduce && 'IntersectionObserver' in window) {
+    const easeOut = t => 1 - Math.pow(1 - t, 3);
+    const easeInOut = t => t < 0.5 ? 4 * t * t * t : 1 - Math.pow(-2 * t + 2, 3) / 2;
+    const tween = (ms, fn, done) => {
+      const t0 = performance.now();
+      const step = now => { const t = Math.min(1, (now - t0) / ms); fn(t); if (t < 1) requestAnimationFrame(step); else if (done) done(); };
+      requestAnimationFrame(step);
+    };
+    const onFirstView = (el, fn, margin) => {
+      if (!('IntersectionObserver' in window)) { fn(); return; }
       const io = new IntersectionObserver(entries => entries.forEach(en => {
-        if (en.isIntersecting) { en.target.classList.add('in'); io.unobserve(en.target); }
-      }), { rootMargin: '0px 0px -10% 0px' });
-      items.forEach(el => io.observe(el));
-    } else {
-      items.forEach(el => el.classList.add('in'));
+        if (en.isIntersecting) { io.unobserve(en.target); fn(en.target); }
+      }), { rootMargin: margin || '0px 0px -10% 0px' });
+      io.observe(el);
+    };
+    document.querySelectorAll('.reveal, .reveal-img').forEach(el => onFirstView(el, () => el.classList.add('in')));
+
+    // brojac: 0 do 190, kad se traka pojavi
+    const counter = document.querySelector('[data-count]');
+    if (counter && !reduce) {
+      const target = +counter.dataset.count;
+      counter.textContent = '0';
+      onFirstView(counter, () => setTimeout(() => tween(1100, t => {
+        counter.textContent = Math.round(target * easeOut(t));
+      }), 450), '0px');
+    }
+
+    // slajder jednom pokaže da se vuče
+    if (!reduce) {
+      onFirstView(ba, () => setTimeout(() => {
+        if (touched) return;
+        tween(1200, t => {
+          if (touched) return;
+          setPos((50 - 12 * Math.sin(Math.PI * easeInOut(t))).toFixed(2));
+        }, () => { if (!touched) setPos(range.value); });
+      }, 500), '0px 0px -25% 0px');
     }
 
     // forma: provera, pa mejl sa popunjenim upitom
