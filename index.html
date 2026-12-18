@@ -213,13 +213,12 @@
     /* ---------- problem ---------- */
     .problem { padding-block: var(--section); }
     .problem .wrap {
-      display: grid; grid-template-columns: minmax(0, 7fr) minmax(0, 5fr); gap: 64px; align-items: center;
+      display: grid; grid-template-columns: minmax(0, 7fr) minmax(0, 5fr); gap: 40px 64px; align-items: center;
     }
-    .problem h2 { font-size: clamp(32px, 3.6vw, 54px); }
+    .problem h2 { grid-column: 1 / -1; max-width: 18ch; }
     .process h2 { font-size: clamp(32px, 3.6vw, 54px); }
     .problem-text p { max-width: 52ch; color: var(--ink-2); }
     .problem-text p + p { margin-top: 20px; }
-    .problem-text h2 + p { margin-top: 32px; }
     .problem-text strong { color: var(--ink); font-weight: 600; }
     .problem figure { margin: 0; border-radius: var(--radius); overflow: hidden; border: 1px solid var(--line); }
     .problem figure img { width: 100%; aspect-ratio: 4 / 3; object-fit: cover; }
@@ -492,13 +491,10 @@
       .card:first-child .card-media img { position: static; height: auto; aspect-ratio: 16 / 9; }
       .card:first-child .card-body { flex: 1; }
     }
-    @media (min-width: 769px) {
-      .keep { white-space: nowrap; }
-    }
     @media (max-width: 768px) {
       /* Najduza rec mora da stane u red: sirina sadrzaja / sirina reci u em (Syne je sirok). */
       .hero h1 { font-size: min(52px, calc((100vw - 2 * var(--gutter)) / 8)); }
-      h2, .problem h2, .process h2, .book h2 { font-size: min(40px, calc((100vw - 2 * var(--gutter)) / 12.4)); }
+      h2, .process h2, .book h2 { font-size: min(40px, calc((100vw - 2 * var(--gutter)) / 12.4)); }
       .card h3 { font-size: min(28px, calc((100vw - 2 * var(--gutter) - 48px) / 11.6)); }
       body { font-size: 16px; }
       .nav .wrap { grid-template-columns: minmax(0, 1fr) auto; height: 64px; }
@@ -612,8 +608,8 @@
 
     <section class="problem" aria-labelledby="problem-title">
       <div class="wrap">
+        <h2 id="problem-title" class="reveal">Četke sa perionice ostavljaju trag</h2>
         <div class="problem-text reveal">
-          <h2 id="problem-title">Četke sa perionice <span class="keep">ostavljaju trag</span></h2>
           <p>Kružne ogrebotine vidiš tek na suncu. Ne prave ih godine, nego četke na perionici i brisanje prašine na suvo.</p>
           <p>Jedan potpuno nov BMW X4 došao je kod nas posle prvog pranja četkama. Lak je bio pun ogrebotina. Ispolirali smo ga i zaštitili keramikom, da se to ne ponovi.</p>
           <p><strong>Većina tih tragova je u gornjem sloju laka.</strong> Skidamo ih poliranjem, bez farbanja.</p>
@@ -801,7 +797,6 @@
           ctx.font = cs.fontStyle + ' ' + cs.fontWeight + ' ' + size + 'px ' + cs.fontFamily;
           const up = cs.textTransform === 'uppercase';
           const units = [];
-          el.querySelectorAll('.keep').forEach(k => { if (getComputedStyle(k).whiteSpace === 'nowrap') units.push(k.textContent); });
           const whole = cs.whiteSpace === 'nowrap' ? [el.textContent.trim()] : el.textContent.trim().split(/\s+/);
           let widest = 0;
           units.concat(whole).forEach(w => {
